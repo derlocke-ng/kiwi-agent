@@ -151,9 +151,13 @@ class Window(Adw.ApplicationWindow):
         self.row(disk, "Its Disk", words, level, bind)
         page.add(disk)
 
+        managed = st.get("kind") == "managed"
         system = Adw.PreferencesGroup(
             title="System",
-            description=""
+            description="Managed by your network: its admins decide about its software and "
+            "settings; you log in with your account of the network."
+            if managed
+            else ""
             if self.admin
             else "Your network's admin decides about updates and software on this computer.",
         )

@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     level, words = status.reported(st, time.time())
     print(f"{st.get('name', '?')} in {st.get('control', '?')}")
+    if st.get("kind") == "managed":
+        print("  managed by your network: you log in with your account of the network")
     print(f"  last report  {words}")
     vpns = ", ".join(f"{v['link']} {v['address']}" for v in st.get("vpn", [])) or "none up"
     print(f"  VPN          {vpns}")
