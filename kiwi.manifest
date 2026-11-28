@@ -1,0 +1,23 @@
+# kiwi.manifest — app metadata for kiwi-updater
+NAME=kiwi-agent
+DESCRIPTION=This computer in its Kiwi network: its VPN, its disk, its updates
+VERSION=0.1.0
+AUTHOR=derlocke-ng
+HOMEPAGE=https://github.com/derlocke-ng/kiwi-agent
+LICENSE=GPL-3.0-or-later
+
+COMPONENTS=cli gui
+CATEGORY=System
+TAGS=network vpn wireguard disk unlock kiwi-server client
+
+SCOPES=user
+
+ICON=data/eu.kiwinetwork.KiwiAgent.svg
+ABOUT=README.md
+
+# Checked with `command -v` before installing. The window needs GTK 4 and
+# libadwaita 1.5 (PyGObject); KIWI_GUI=0 installs without it. The network's agent itself is put
+# on the computer by the network (kiwi-server), not by this app.
+DEPENDS=python3 bash
+
+INSTALLER=install.sh
