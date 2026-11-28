@@ -15,18 +15,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"{APP} {__version__}")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("status", help="what the agent last said (the default)")
-    p_join = sub.add_parser("join", help="join with the command from the control page")
-    p_join.add_argument("command_text", nargs="?", help="the command; without it, read from stdin")
+    p_join = sub.add_parser(
+        "join", help="join with the link (or the command) from the control page"
+    )
+    p_join.add_argument("command_text", nargs="?", help="the link; without it, read from stdin")
     args = parser.parse_args(argv)
 
     if args.command == "join":
         text = args.command_text or sys.stdin.read()
-        got = status.parse_join(text)
-        if not got:
-            print(f"{APP}: that is not the command from the control page", file=sys.stderr)
+        if not status.parse_join(text) and not status.parse_link(text):
+            print(
+                f"{APP}: that is not the link or the command from the control page", file=sys.stderr
+            )
             return 2
         try:
-            script = status.fetch_join(*got)
+            script = status.fetch_join(*status.join_target(text))
         except Exception as exc:  # noqa: BLE001 - said to the person
             print(f"{APP}: the agent could not be fetched: {exc}", file=sys.stderr)
             return 1

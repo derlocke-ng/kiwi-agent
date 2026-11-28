@@ -3,6 +3,12 @@
 The app's version and the kit's version (`KIT_VERSION`) are released together under
 one tag.
 
+## 0.3.0 — join by a short link
+
+- *Join a Network…* and `kiwi-agent join` take the short link the control page shows
+  (kiwi-server 2.332.0): the app fetches the network's CA, checks it against the SHA-256 in
+  the link, and only then fetches the agent with it. The long command still works.
+
 ## 0.2.0 — a managed computer says so
 
 - A computer the network manages (kiwi-server 2.332.0: its people log in with the network's

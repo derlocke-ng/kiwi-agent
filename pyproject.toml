@@ -1,6 +1,6 @@
 [project]
 name = "kiwi-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "Starting point for a Kiwi Network desktop app: bash, Python, GTK 4"
 requires-python = ">=3.11"
 license = { text = "GPL-3.0-or-later" }

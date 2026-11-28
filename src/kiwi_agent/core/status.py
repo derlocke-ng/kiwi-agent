@@ -89,6 +89,48 @@ def updates(st):
     return f"{u} waiting"
 
 
+LINK = re.compile(
+    r"^\s*(https://[^\s/#]+(?::\d+)?)/api/client/join/([A-Za-z0-9_-]{16,64})#ca=([0-9a-f]{64})\s*$"
+)
+
+
+def parse_link(text):
+    """(the control page, the join address, the CA's SHA-256) from the short link the control page
+    shows; None when it is not one."""
+    m = LINK.match(text or "")
+    return (m.group(1), f"{m.group(1)}/api/client/join/{m.group(2)}", m.group(3)) if m else None
+
+
+def fetch_ca(page, sha, opener=None):
+    """The network's CA from its control page, as base64, once its SHA-256 is the one the link
+    names: before that nothing from there is trusted (the page's own certificate is not checked
+    yet, the sum is what counts)."""
+    import hashlib
+
+    unchecked = ssl.create_default_context()
+    unchecked.check_hostname = False
+    unchecked.verify_mode = ssl.CERT_NONE
+    with (opener or urllib.request.urlopen)(
+        page + "/api/client/ca", timeout=30, context=unchecked
+    ) as r:
+        ca = r.read(65536)
+    if hashlib.sha256(ca).hexdigest() != sha:
+        raise ValueError("the control page's CA is not the one the link names: not joined")
+    return base64.b64encode(ca).decode()
+
+
+def join_target(text, opener=None):
+    """(the network's CA as base64, the join address) from the command or the short link."""
+    got = parse_join(text)
+    if got:
+        return got
+    link = parse_link(text)
+    if not link:
+        return None
+    page, url, sha = link
+    return fetch_ca(page, sha, opener), url
+
+
 def parse_join(command):
     """(the network's CA as base64, the join address) from the command the control page shows; None
     when it is not one."""

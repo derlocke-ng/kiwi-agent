@@ -19,7 +19,7 @@ A person without those rights is told that the network's admin decides.
 
 | Button | What happens, as root |
 |---|---|
-| *Join a Network…* | the command from the control page: the agent is fetched, checked against the network's CA the command carries, and installed |
+| *Join a Network…* | the link from the control page (Devices, Add a computer): the app fetches the network's CA from the control page, checks it against the sum in the link, then fetches the agent with it and installs it. The longer command the page shows beside it works too |
 | *Bind…* | the disk's passphrase, once: clevis goes on the system, and the network's rings are added beside the passphrase. On Bluefin and Silverblue clevis counts from the next start; bind once more then |
 | *Update Now* | the system's update: rpm-ostree or apt |
 | *Leave…* | the agent takes away what it put on the computer: its VPN connection, the network's CA, the disk's binding, and itself |
@@ -33,7 +33,7 @@ kiwi-agent
 prints what the agent last said; it ends with 0 when the network took the last report.
 
 ```bash
-kiwi-agent join 'THE COMMAND'
+kiwi-agent join 'THE LINK'
 ```
 
-joins with the command from the control page (or reads it from standard input).
+joins with the link from the control page (or the command; or reads it from standard input).

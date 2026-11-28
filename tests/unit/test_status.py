@@ -130,6 +130,41 @@ class TestStatus(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no certificate"):
             core.fetch_join(base64.b64encode(b"nothing").decode(), "https://control.test/x", opener)
 
+    def test_the_short_link_and_its_cas_sum(self):
+        import hashlib
+
+        ca = CA.encode()
+        sha = hashlib.sha256(ca).hexdigest()
+        link = f"https://control.papaya.home/api/client/join/abcdefghijklmnop_QRST#ca={sha}"
+        page, url, got_sha = core.parse_link("  " + link + "\n")
+        self.assertEqual(page, "https://control.papaya.home")
+        self.assertEqual(url, "https://control.papaya.home/api/client/join/abcdefghijklmnop_QRST")
+        self.assertIsNone(core.parse_link("https://evil.example/x#ca=abc"))
+
+        class Answer:
+            def __init__(self, data):
+                self.data = data
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n=-1):
+                return self.data
+
+        asked = []
+
+        def opener(u, timeout, context):
+            asked.append(u)
+            return Answer(ca)
+
+        self.assertEqual(core.join_target(link, opener), (base64.b64encode(ca).decode(), url))
+        self.assertEqual(asked, ["https://control.papaya.home/api/client/ca"])
+        with self.assertRaisesRegex(ValueError, "not the one the link names"):
+            core.join_target(link.replace(sha, "0" * 64), opener)
+
     def test_root_commands_go_through_pkexec_with_their_input(self):
         ran = []
 

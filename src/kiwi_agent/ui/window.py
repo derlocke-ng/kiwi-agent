@@ -87,7 +87,7 @@ class Window(Adw.ApplicationWindow):
             icon_name=INFO.app_id,
             title="Not in a Network Yet",
             description="On your network's control page: Devices, Add a computer. It shows "
-            "one command; paste it here."
+            "a link; paste it here."
             if self.admin
             else "Your network's admin adds this computer to it.",
         )
@@ -256,13 +256,18 @@ class Window(Adw.ApplicationWindow):
 
         def go() -> None:
             buf = view.get_buffer()
-            got = core.parse_join(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False))
-            if not got:
-                self.toast("that is not the command from the control page")
+            text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
+            if not core.parse_join(text) and not core.parse_link(text):
+                self.toast("that is not the link or the command from the control page")
                 return
             self.toast("fetching the agent from the network")
+
+            def fetch() -> bytes:
+                ca_b64, url = core.join_target(text)
+                return core.fetch_join(ca_b64, url)
+
             worker.run(
-                lambda: core.fetch_join(*got),
+                fetch,
                 lambda script: self.root(
                     ["sh"], script, done="joined: the network hears from it within a minute"
                 ),
@@ -271,7 +276,7 @@ class Window(Adw.ApplicationWindow):
 
         d = self.dialog(
             "Join a Network",
-            "Paste the command from the control page (Devices, Add a computer). It works once.",
+            "Paste the link from the control page (Devices, Add a computer). It works once.",
             "Join",
             go,
         )
