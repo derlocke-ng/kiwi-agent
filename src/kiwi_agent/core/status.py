@@ -5,6 +5,7 @@ The agent on this computer (put there by the network; kiwi-server's clientagent.
 writes /run/kiwi-client/status every minute, readable by everyone and without a secret
 in it: one fact a line, "key value".
 """
+
 import base64
 import os
 import re
@@ -16,7 +17,9 @@ import urllib.request
 
 STATUS = os.environ.get("KIWI_CLIENT_STATUS", "/run/kiwi-client/status")
 AGENT = "/usr/local/sbin/kiwi-client-agent"
-JOIN = re.compile(r"echo\s+([A-Za-z0-9+/=]+)\s*\|\s*base64 -d.*?(https://[^\s);\"']+/api/client/join/[A-Za-z0-9_-]{16,64})")
+JOIN = re.compile(
+    r"echo\s+([A-Za-z0-9+/=]+)\s*\|\s*base64 -d.*?(https://[^\s);\"']+/api/client/join/[A-Za-z0-9_-]{16,64})"
+)
 
 
 def read_status(path=STATUS):
@@ -48,7 +51,7 @@ def ago(seconds):
     for size, word in ((86400, "day"), (3600, "hour"), (60, "minute")):
         if seconds >= size:
             n = seconds // size
-            return "%d %s%s ago" % (n, word, "" if n == 1 else "s")
+            return f"{n} {word}{'' if n == 1 else 's'} ago"
     return "just now"
 
 
@@ -59,10 +62,10 @@ def reported(st, now=None):
         return "bad", "no agent on this computer"
     answer = st.get("answer", "")
     if answer == "200" and now - st.get("asked", 0) < 300:
-        return "ok", "the network has it, %s" % ago(now - st.get("ok", now))
+        return "ok", "the network has it, {}".format(ago(now - st.get("ok", now)))
     if st.get("ok"):
         why = answer.split(" ", 1)[1] if " " in answer else answer
-        return "warn", "last taken %s; now: %s" % (ago(now - st["ok"]), why or "no answer")
+        return "warn", "last taken {}; now: {}".format(ago(now - st["ok"]), why or "no answer")
     return "bad", "never taken: %s" % (answer or "no answer yet")
 
 
@@ -83,7 +86,7 @@ def updates(st):
         return "one waits for a restart"
     if u in ("", "none-staged", "0"):
         return "none waiting" if u else "not known"
-    return "%s waiting" % u
+    return f"{u} waiting"
 
 
 def parse_join(command):
@@ -104,7 +107,7 @@ def fetch_join(ca_b64, url, opener=None):
     try:
         with os.fdopen(fd, "w") as f:
             f.write(ca)
-        context = ssl.create_default_context(cafile=path)      # this network's CA, and only it
+        context = ssl.create_default_context(cafile=path)  # this network's CA, and only it
         with (opener or urllib.request.urlopen)(url, timeout=30, context=context) as r:
             return r.read()
     finally:
@@ -121,7 +124,11 @@ def as_root(argv, data=None, runner=subprocess.run):
 def vpn_connections(runner=subprocess.run):
     """{the kiwi connections NetworkManager has: up?}."""
     try:
-        r = runner(["nmcli", "-t", "-f", "NAME,DEVICE", "connection", "show"], capture_output=True, text=True)
+        r = runner(
+            ["nmcli", "-t", "-f", "NAME,DEVICE", "connection", "show"],
+            capture_output=True,
+            text=True,
+        )
     except OSError:
         return {}
     out = {}

@@ -31,7 +31,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{APP}: the agent could not be fetched: {exc}", file=sys.stderr)
             return 1
         rc, said = status.as_root(["sh"], script)
-        print("joined: the network hears from it within a minute" if rc == 0 else f"not joined: {said}")
+        print(
+            "joined: the network hears from it within a minute"
+            if rc == 0
+            else f"not joined: {said}"
+        )
         return rc
 
     st = status.read_status()

@@ -153,10 +153,11 @@ class Window(Adw.ApplicationWindow):
 
         system = Adw.PreferencesGroup(
             title="System",
-            description="" if self.admin else "Your network's admin decides about updates "
-            "and software on this computer.",
+            description=""
+            if self.admin
+            else "Your network's admin decides about updates and software on this computer.",
         )
-        self.row(system, st.get("os", "?"), "kernel %s" % st.get("kernel", "?"))
+        self.row(system, st.get("os", "?"), "kernel {}".format(st.get("kernel", "?")))
         self.row(system, "Updates", core.updates(st), None, self.button("Update Now", self.update))
         page.add(system)
 
@@ -165,8 +166,7 @@ class Window(Adw.ApplicationWindow):
             self.row(
                 leave,
                 "Leave the Network",
-                "takes away its VPN connection, the network's CA, its disk's binding and the "
-                "agent",
+                "takes away its VPN connection, the network's CA, its disk's binding and the agent",
                 None,
                 self.button("Leave…", self.leave_dialog, "destructive-action"),
             )
@@ -177,7 +177,7 @@ class Window(Adw.ApplicationWindow):
     def root(self, argv, data=None, done="") -> None:
         def finish(got) -> None:
             rc, said = got
-            self.toast(done if rc == 0 else ("not done: " + (said or "exit %d" % rc)))
+            self.toast(done if rc == 0 else ("not done: " + (said or f"exit {rc}")))
             self.refresh()
 
         worker.run(lambda: core.as_root(argv, data), finish)
@@ -201,7 +201,9 @@ class Window(Adw.ApplicationWindow):
         d = Adw.AlertDialog(heading=title, body=body)
         d.add_response("cancel", "Cancel")
         d.add_response("go", action)
-        look = Adw.ResponseAppearance.DESTRUCTIVE if destructive else Adw.ResponseAppearance.SUGGESTED
+        look = (
+            Adw.ResponseAppearance.DESTRUCTIVE if destructive else Adw.ResponseAppearance.SUGGESTED
+        )
         d.set_response_appearance("go", look)
         d.connect("response", lambda _d, r: callback() if r == "go" else None)
         return d
@@ -260,7 +262,7 @@ class Window(Adw.ApplicationWindow):
                 lambda script: self.root(
                     ["sh"], script, done="joined: the network hears from it within a minute"
                 ),
-                lambda e: self.toast("not joined: %s" % e),
+                lambda e: self.toast(f"not joined: {e}"),
             )
 
         d = self.dialog(
