@@ -165,6 +165,68 @@ class TestStatus(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not the one the link names"):
             core.join_target(link.replace(sha, "0" * 64), opener)
 
+    def test_the_join_code_proves_the_control_page(self):
+        import hashlib
+        import hmac
+        import json
+
+        # as kiwi-server's control page shows it (clientagent.join_code): its name and five groups
+        shown = "control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G"
+        page, code = core.parse_code("  " + shown + "\n")
+        self.assertEqual((page, code), ("https://control.papaya.home", "7K2QXM0PD9RTA4HPCW3NB5E8G"))
+        # typed as people type: lower case, spaces, the letter O for the digit, https:// in front
+        self.assertEqual(
+            core.parse_code("https://Control.Papaya.Home 7k2qx moPD9 rta4h pcw3n b5e8g"),
+            (page, code),
+        )
+        for no in (
+            "control.papaya.home/7K2QX-M0PD9",
+            "7K2QX-M0PD9-RTA4H-PCW3N-B5E8G",
+            "",
+            None,
+            "control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8U",
+        ):  # (no U in a code)
+            self.assertIsNone(core.parse_code(no), no)
+        self.assertTrue(core.is_join(shown))
+        self.assertFalse(core.is_join("hello"))
+
+        ca = CA.encode()
+
+        class Answer:
+            def __init__(self, data):
+                self.data = data
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n=-1):
+                return self.data
+
+        asked = []
+
+        def page_with(key):
+            def opener(u, timeout, context):
+                asked.append(u)
+                mac = hmac.new(key.encode(), b"kiwi-join-ca\n" + ca, hashlib.sha256).hexdigest()
+                return Answer(json.dumps({"ca": ca.decode(), "mac": mac}).encode())
+
+            return opener
+
+        ident = hashlib.sha256(b"kiwi-join-id\n" + code.encode()).hexdigest()[:32]
+        self.assertEqual(
+            core.join_target(shown, page_with(code)),
+            (base64.b64encode(ca).decode(), f"https://control.papaya.home/api/client/join/{code}"),
+        )
+        # asked with a sum of the code: the code itself goes only to a page whose CA holds
+        self.assertEqual(asked, [f"https://control.papaya.home/api/client/code/{ident}"])
+        self.assertNotIn(code, asked[0])
+        # a page that does not have the code cannot prove its CA
+        with self.assertRaisesRegex(ValueError, "could not prove itself"):
+            core.join_target(shown, page_with("0" * 25))
+
     def test_root_commands_go_through_pkexec_with_their_input(self):
         ran = []
 

@@ -19,7 +19,7 @@ A person without those rights is told that the network's admin decides.
 
 | Button | What happens, as root |
 |---|---|
-| *Join a Network…* | the link from the control page (Devices, Add a computer): the app fetches the network's CA from the control page, checks it against the sum in the link, then fetches the agent with it and installs it. The longer command the page shows beside it works too |
+| *Join a Network…* | the join code from the control page (this computer's page there, *Join code*; it looks like `control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G`): the control page proves itself with the code and sends the network's CA, then the app fetches the agent with it and installs it. Typed in any case, with or without the dashes. The link and the command of an older control page work too |
 | *Bind…* | the disk's passphrase, once: clevis goes on the system, and the network's rings are added beside the passphrase. On Bluefin and Silverblue clevis counts from the next start; bind once more then |
 | *Update Now* | the system's update: rpm-ostree or apt |
 | *Leave…* | the agent takes away what it put on the computer: its VPN connection, the network's CA, the disk's binding, and itself |
@@ -33,7 +33,7 @@ kiwi-agent
 prints what the agent last said; it ends with 0 when the network took the last report.
 
 ```bash
-kiwi-agent join 'THE LINK'
+kiwi-agent join control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G
 ```
 
-joins with the link from the control page (or the command; or reads it from standard input).
+joins with the join code from the control page (or reads it from standard input).
