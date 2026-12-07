@@ -3,6 +3,15 @@
 The app's version and the kit's version (`KIT_VERSION`) are released together under
 one tag.
 
+## 0.4.0 — join with a code
+
+- *Join a Network…* and `kiwi-agent join` take the join code the control page shows
+  (kiwi-server 2.336.0): the page's name and twenty-five characters in five groups, like
+  `control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G`. One line to type or paste, in any
+  case, with or without the dashes. The control page proves itself with the code: it sends the
+  network's CA with a sum only the page and the holder of the code can make, and only then the
+  app fetches the agent. The link and the command of older control pages still work.
+
 ## 0.3.0 — join by a short link
 
 - *Join a Network…* and `kiwi-agent join` take the short link the control page shows

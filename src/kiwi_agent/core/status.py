@@ -13,6 +13,7 @@ import ssl
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 STATUS = os.environ.get("KIWI_CLIENT_STATUS", "/run/kiwi-client/status")
@@ -119,16 +120,80 @@ def fetch_ca(page, sha, opener=None):
     return base64.b64encode(ca).decode()
 
 
+# the join code the control page shows (kiwi-server 2.336): the page's name, a slash, and twenty-five
+# characters in five groups. The code proves the page: its answer carries the network's CA and a sum
+# of it made with the code, which only the page and the holder of the code can make.
+CODE_LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+CODE = re.compile(
+    r"^\s*(?:https://)?([A-Za-z0-9.-]+(?::\d+)?)\s*[/\s]\s*([0-9A-Za-z][0-9A-Za-z\s-]{23,40})\s*$"
+)
+
+
+def plain_code(text):
+    """A join code as it is compared (25 characters), however it was typed: lower case, spaces,
+    dashes, O for 0, I or L for 1. None for anything that is not one."""
+    t = re.sub(r"[\s-]", "", str(text or "")).upper()
+    t = t.replace("O", "0").replace("I", "1").replace("L", "1")
+    return t if len(t) == 25 and all(c in CODE_LETTERS for c in t) else None
+
+
+def parse_code(text):
+    """(the control page, the code) from a join code as the control page shows it
+    (control.papaya.home/XXXXX-XXXXX-XXXXX-XXXXX-XXXXX); None when it is not one."""
+    m = CODE.match(text or "")
+    code = plain_code(m.group(2)) if m else None
+    return (f"https://{m.group(1).lower()}", code) if code else None
+
+
+def fetch_code_ca(page, code, opener=None):
+    """The network's CA from its control page, as base64, once the page has proved it with the join
+    code: the sum it sends is the CA's HMAC with the code as key. Before that nothing from there is
+    trusted, and the page is asked with a sum of the code, never the code."""
+    import hashlib
+    import hmac
+    import json
+
+    unchecked = ssl.create_default_context()
+    unchecked.check_hostname = False
+    unchecked.verify_mode = ssl.CERT_NONE
+    ident = hashlib.sha256(b"kiwi-join-id\n" + code.encode()).hexdigest()[:32]
+    try:
+        with (opener or urllib.request.urlopen)(
+            f"{page}/api/client/code/{ident}", timeout=30, context=unchecked
+        ) as r:
+            got = json.loads(r.read(131072))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise ValueError(
+                "the control page does not know this code: it is used up, too old, or mistyped"
+            ) from exc
+        raise
+    ca = str(got.get("ca") or "").encode()
+    want = hmac.new(code.encode(), b"kiwi-join-ca\n" + ca, hashlib.sha256).hexdigest()
+    if not ca or not hmac.compare_digest(want, str(got.get("mac") or "")):
+        raise ValueError("the control page could not prove itself with this code: not joined")
+    return base64.b64encode(ca).decode()
+
+
+def is_join(text) -> bool:
+    """Is this something a computer joins with: a join code, the link, or the command?"""
+    return bool(parse_code(text) or parse_link(text) or parse_join(text))
+
+
 def join_target(text, opener=None):
-    """(the network's CA as base64, the join address) from the command or the short link."""
+    """(the network's CA as base64, the join address) from the join code, the link or the command."""
     got = parse_join(text)
     if got:
         return got
     link = parse_link(text)
-    if not link:
+    if link:
+        page, url, sha = link
+        return fetch_ca(page, sha, opener), url
+    code = parse_code(text)
+    if not code:
         return None
-    page, url, sha = link
-    return fetch_ca(page, sha, opener), url
+    page, key = code
+    return fetch_code_ca(page, key, opener), f"{page}/api/client/join/{key}"
 
 
 def parse_join(command):

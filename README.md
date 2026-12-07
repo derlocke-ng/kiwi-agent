@@ -42,11 +42,11 @@ kiwi-agent
 ```
 
 prints what the agent last said. A computer that is not in a network yet joins with
-the link your network's control page shows (Devices, Add a computer): paste it into
-*Join a Network…*, or
+the join code your network's control page shows for it (its page there, *Join code*):
+type it into *Join a Network…*, or
 
 ```bash
-kiwi-agent join 'THE LINK'
+kiwi-agent join control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G
 ```
 
 ## Documentation

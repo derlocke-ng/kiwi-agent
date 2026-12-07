@@ -86,8 +86,8 @@ class Window(Adw.ApplicationWindow):
         page = Adw.StatusPage(
             icon_name=INFO.app_id,
             title="Not in a Network Yet",
-            description="On your network's control page: Devices, Add a computer. It shows "
-            "a link; paste it here."
+            description="Your network's control page shows a join code for this computer "
+            "(Add a machine, A desktop). Type it here."
             if self.admin
             else "Your network's admin adds this computer to it.",
         )
@@ -243,22 +243,19 @@ class Window(Adw.ApplicationWindow):
         d.present(self)
 
     def join_dialog(self) -> None:
-        view = Gtk.TextView(
-            wrap_mode=Gtk.WrapMode.CHAR,
-            monospace=True,
-            height_request=120,
-            top_margin=8,
-            bottom_margin=8,
-            left_margin=8,
-            right_margin=8,
+        # one line: the join code as the control page shows it (the link and the command of older
+        # control pages are taken too)
+        entry = Gtk.Entry(
+            placeholder_text="control.papaya.home/XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
+            activates_default=True,
+            width_chars=44,
         )
-        frame = Gtk.Frame(child=view)
+        entry.add_css_class("monospace")
 
         def go() -> None:
-            buf = view.get_buffer()
-            text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
-            if not core.parse_join(text) and not core.parse_link(text):
-                self.toast("that is not the link or the command from the control page")
+            text = entry.get_text()
+            if not core.is_join(text):
+                self.toast("that is not a join code from the control page")
                 return
             self.toast("fetching the agent from the network")
 
@@ -276,9 +273,10 @@ class Window(Adw.ApplicationWindow):
 
         d = self.dialog(
             "Join a Network",
-            "Paste the link from the control page (Devices, Add a computer). It works once.",
+            "The join code from your network's control page (this computer's page there, "
+            "Join code). It works once.",
             "Join",
             go,
         )
-        d.set_extra_child(frame)
+        d.set_extra_child(entry)
         d.present(self)

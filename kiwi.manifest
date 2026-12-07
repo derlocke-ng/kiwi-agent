@@ -1,7 +1,7 @@
 # kiwi.manifest — app metadata for kiwi-updater
 NAME=kiwi-agent
 DESCRIPTION=This computer in its Kiwi network: its VPN, its disk, its updates
-VERSION=0.3.0
+VERSION=0.4.0
 AUTHOR=derlocke-ng
 HOMEPAGE=https://github.com/derlocke-ng/kiwi-agent
 LICENSE=GPL-3.0-or-later
