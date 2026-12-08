@@ -1,9 +1,9 @@
-"""What Kiwi Agent knows without GTK: the agent's status file, a join command, the
-agent's commands as root. The command and the window both use it.
+"""What Kiwi Agent knows without GTK: the machine agent's status file, an enrolment code, the
+machine agent's commands as root. The command and the window both use it.
 
-The agent on this computer (put there by the network; kiwi-server's clientagent.py)
-writes /run/kiwi-client/status every minute, readable by everyone and without a secret
-in it: one fact a line, "key value".
+The machine agent on this desktop (put there by the network at enrolment; kiwi-server's
+clientagent.py) writes /run/kiwi-client/status every minute, readable by everyone and without a
+secret in it: one fact a line, "key value".
 """
 
 import base64
@@ -24,7 +24,7 @@ JOIN = re.compile(
 
 
 def read_status(path=STATUS):
-    """The agent's last word: {} when there is no agent (not joined) or nothing yet."""
+    """The machine agent's last word: {} when there is none (not enrolled) or nothing yet."""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
@@ -57,34 +57,38 @@ def ago(seconds):
 
 
 def reported(st, now=None):
-    """(level, words) of the last report: ok, warn (old or refused), bad (none ever taken)."""
+    """(level, words) of the last report, in the control page's state words: reporting (ok),
+    away (warn: old or refused), not enrolled (bad: the network never took one)."""
     now = now if now is not None else time.time()
     if not st:
-        return "bad", "no agent on this computer"
+        return "bad", "not enrolled (no machine agent on this desktop)"
     answer = st.get("answer", "")
     if answer == "200" and now - st.get("asked", 0) < 300:
-        return "ok", "the network has it, {}".format(ago(now - st.get("ok", now)))
+        return "ok", "reporting (last report {})".format(ago(now - st.get("ok", now)))
     if st.get("ok"):
         why = answer.split(" ", 1)[1] if " " in answer else answer
-        return "warn", "last taken {}; now: {}".format(ago(now - st["ok"]), why or "no answer")
-    return "bad", "never taken: %s" % (answer or "no answer yet")
+        return "warn", "away (last report {}; now: {})".format(
+            ago(now - st["ok"]), why or "no answer"
+        )
+    return "bad", "not enrolled (no report yet: %s)" % (answer or "no answer")
 
 
 def disk(st):
-    """(level, words) of the disk: encrypted, opens by the network's rings or waits to be bound."""
+    """(level, words) of the disk: encrypted, bound to the network's Tang servers (NBDE) or waits
+    to be bound."""
     if not st.get("crypt"):
         return "warn", "not encrypted"
     if st.get("unlock") == "bound":
-        return "ok", "encrypted, opens by the network's rings and by its passphrase"
+        return "ok", "encrypted, NBDE: bound to the network's Tang servers"
     if st.get("unlock") == "waits":
-        return "warn", "encrypted; the network's rings are not bound to it yet"
-    return "ok", "encrypted, opens by its passphrase"
+        return "warn", "encrypted, LUKS password only: not bound to the network's Tang servers yet"
+    return "ok", "encrypted, LUKS password only"
 
 
 def updates(st):
     u = st.get("updates", "")
     if u == "staged":
-        return "one waits for a restart"
+        return "one staged, applied at the next reboot"
     if u in ("", "none-staged", "0"):
         return "none waiting" if u else "not known"
     return f"{u} waiting"
@@ -116,7 +120,7 @@ def fetch_ca(page, sha, opener=None):
     ) as r:
         ca = r.read(65536)
     if hashlib.sha256(ca).hexdigest() != sha:
-        raise ValueError("the control page's CA is not the one the link names: not joined")
+        raise ValueError("the control page's CA is not the one the link names: not enrolled")
     return base64.b64encode(ca).decode()
 
 
@@ -171,7 +175,7 @@ def fetch_code_ca(page, code, opener=None):
     ca = str(got.get("ca") or "").encode()
     want = hmac.new(code.encode(), b"kiwi-join-ca\n" + ca, hashlib.sha256).hexdigest()
     if not ca or not hmac.compare_digest(want, str(got.get("mac") or "")):
-        raise ValueError("the control page could not prove itself with this code: not joined")
+        raise ValueError("the control page could not prove itself with this code: not enrolled")
     return base64.b64encode(ca).decode()
 
 

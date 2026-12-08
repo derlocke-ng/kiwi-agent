@@ -32,12 +32,13 @@ class TestStatus(unittest.TestCase):
             (st["name"], st["crypt"], st["vpn"]),
             ("desk", 1, [{"link": "kiwi-home", "address": "10.9.0.40/32"}]),
         )
-        self.assertEqual(core.reported(st, now), ("ok", "the network has it, just now"))
+        self.assertEqual(core.reported(st, now), ("ok", "reporting (last report just now)"))
         self.assertEqual(
-            core.disk(st), ("warn", "encrypted; the network's rings are not bound to it yet")
+            core.disk(st),
+            ("warn", "encrypted, LUKS password only: not bound to the network's Tang servers yet"),
         )
-        self.assertEqual(core.updates(st), "one waits for a restart")
-        self.assertEqual(core.read_status("/nonexistent/status"), {})  # no agent: not joined
+        self.assertEqual(core.updates(st), "one staged, applied at the next reboot")
+        self.assertEqual(core.read_status("/nonexistent/status"), {})  # not enrolled
 
     def test_a_report_that_was_refused_or_is_old_says_so(self):
         now = int(time.time())
@@ -48,13 +49,15 @@ class TestStatus(unittest.TestCase):
         }
         level, words = core.reported(st, now)
         self.assertEqual(level, "warn")
-        self.assertIn("2 hours ago", words)
+        self.assertTrue(words.startswith("away (last report 2 hours ago"), words)
         self.assertIn("more than 5 minutes apart", words)
         self.assertEqual(
-            core.reported({"asked": now, "answer": "000 curl: (6) Could not resolve host"}, now)[0],
-            "bad",
+            core.reported({"asked": now, "answer": "000 curl: (6) Could not resolve host"}, now),
+            ("bad", "not enrolled (no report yet: 000 curl: (6) Could not resolve host)"),
         )
-        self.assertEqual(core.reported({}, now), ("bad", "no agent on this computer"))
+        self.assertEqual(
+            core.reported({}, now), ("bad", "not enrolled (no machine agent on this desktop)")
+        )
 
     def test_the_join_command_of_the_control_page_is_understood(self):
         # as kiwi-server's control page shows it (clientagent.join_command)

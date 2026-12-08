@@ -1,17 +1,18 @@
 # kiwi-agent
 
-Kiwi Agent is a small app for a person's computer in a
-[Kiwi network](https://github.com/derlocke-ng/kiwi-server): a desktop, a laptop, a
-system on a portable disk. It shows what the network's agent on the computer says,
-and lets the computer's admins join the network, bind the disk to the network's
-rings, update and leave.
+Kiwi Agent is a small app for a desktop in a
+[Kiwi network](https://github.com/derlocke-ng/kiwi-server): a person's PC or laptop,
+or a system on a portable disk, that the network looks after. It shows what the
+machine agent on the desktop reports, and lets the desktop's admins enrol it, bind
+its disk to the network's Tang servers (NBDE), update its OS and unenrol it.
 
-The agent itself comes from the network: kiwi-server puts it on the computer when
-the computer joins. The agent works without this app.
+The machine agent is the background service that reports to the network and runs its
+jobs. It comes from the network: kiwi-server puts it on the desktop at enrolment. It
+works without this app.
 
-- Status: first version, **0.1.0**, not tried on a joined computer yet
+- Status: first version, **0.1.0**, not tried on an enrolled desktop yet
 - Runs on: Linux with Python 3.11, GTK 4 and libadwaita 1.5 (Fedora Silverblue,
-  Bluefin, Fedora, Debian 13); joining needs kiwi-server 2.330.0 or later on the
+  Bluefin, Fedora, Debian 13); enrolment needs kiwi-server 2.330.0 or later on the
   control node, *Bind* and its rebinds 2.331.0
 
 
@@ -41,9 +42,9 @@ Open **Kiwi Agent**, or in a terminal:
 kiwi-agent
 ```
 
-prints what the agent last said. A computer that is not in a network yet joins with
-the join code your network's control page shows for it (its page there, *Join code*):
-type it into *Join a Network…*, or
+prints what the machine agent last said. A desktop that is not enrolled yet is enrolled
+with the enrolment code your network's control page shows for it (its page there,
+*Enrolment code*): type it into *Enrol…*, or
 
 ```bash
 kiwi-agent join control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G

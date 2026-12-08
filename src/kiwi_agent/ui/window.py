@@ -1,12 +1,12 @@
-"""The main window: this computer in its Kiwi network.
+"""The main window: this desktop in its Kiwi network.
 
 What is the kit's and what is the app's:
   kit   header bar, menu, About, Preferences (Appearance, Window), window size,
         settings file
-  app   the four groups (the network, VPN, disk, system), Leave, the dialogs
+  app   the four groups (the network, VPN, disk, operating system), Unenrol, the dialogs
 
-It shows the same to everyone. What changes the computer goes to the agent as root
-through polkit (core/status.py, as_root), and is offered to the computer's admins only:
+It shows the same to everyone. What changes the desktop goes to the machine agent as root
+through polkit (core/status.py, as_root), and is offered to the desktop's admins only:
 a person without sudo is told who decides.
 """
 
@@ -70,7 +70,7 @@ class Window(Adw.ApplicationWindow):
         self.refresh()
         return GLib.SOURCE_CONTINUE
 
-    # ---- what the agent says ----------------------------------------------------------
+    # ---- what the machine agent says ------------------------------------------------
     def refresh(self) -> None:
         worker.run(lambda: (core.read_status(), core.vpn_connections()), self.show)
 
@@ -85,14 +85,14 @@ class Window(Adw.ApplicationWindow):
     def not_joined(self) -> Gtk.Widget:
         page = Adw.StatusPage(
             icon_name=INFO.app_id,
-            title="Not in a Network Yet",
-            description="Your network's control page shows a join code for this computer "
-            "(Add a machine, A desktop). Type it here."
+            title="Not Enrolled",
+            description="Your network's control page shows an enrolment code for this desktop "
+            "(Add smartphone or PC, Desktop). Type it here."
             if self.admin
-            else "Your network's admin adds this computer to it.",
+            else "Your network's admin enrols this desktop.",
         )
         if self.admin:
-            b = Gtk.Button(label="Join a Network…", halign=Gtk.Align.CENTER)
+            b = Gtk.Button(label="Enrol…", halign=Gtk.Align.CENTER)
             b.add_css_class("pill")
             b.add_css_class("suggested-action")
             b.connect("clicked", lambda *_a: self.join_dialog())
@@ -110,7 +110,7 @@ class Window(Adw.ApplicationWindow):
         return r
 
     def button(self, label, callback, css=None) -> Gtk.Button | None:
-        """A button for an admin of this computer; nothing for anyone else."""
+        """A button for an admin of this desktop; nothing for anyone else."""
         if not self.admin:
             return None
         b = Gtk.Button(label=label, valign=Gtk.Align.CENTER)
@@ -124,11 +124,11 @@ class Window(Adw.ApplicationWindow):
         net = Adw.PreferencesGroup(title="The Network")
         level, words = core.reported(st)
         self.row(net, st.get("name", "?"), st.get("control", ""))
-        self.row(net, "Last Report", words, level)
+        self.row(net, "State", words, level)
         page.add(net)
 
         vpn = Adw.PreferencesGroup(
-            title="VPN", description="Its connection comes from the network's profile"
+            title="VPN", description="Its VPN connection comes from the network's profile"
         )
         if conns:
             for name, up in sorted(conns.items()):
@@ -140,39 +140,42 @@ class Window(Adw.ApplicationWindow):
         else:
             self.row(
                 vpn,
-                "No Connection",
-                "this computer has no place on the VPN, or its profile has not come yet",
+                "No VPN Connection",
+                "this desktop is not on the VPN, or its profile has not come yet",
             )
         page.add(vpn)
 
         disk = Adw.PreferencesGroup(title="Disk")
         level, words = core.disk(st)
         bind = self.button("Bind…", self.bind_dialog) if st.get("unlock") == "waits" else None
-        self.row(disk, "Its Disk", words, level, bind)
+        self.row(disk, "Encryption", words, level, bind)
         page.add(disk)
 
         managed = st.get("kind") == "managed"
         system = Adw.PreferencesGroup(
-            title="System",
-            description="Managed by your network: its admins decide about its software and "
-            "settings; you log in with your account of the network."
+            title="Operating System",
+            description="Managed desktop: your network's admins decide about its software and "
+            "settings; you log in with your network account."
             if managed
             else ""
             if self.admin
-            else "Your network's admin decides about updates and software on this computer.",
+            else "Your network's admin decides about OS updates and software on this desktop.",
         )
         self.row(system, st.get("os", "?"), "kernel {}".format(st.get("kernel", "?")))
-        self.row(system, "Updates", core.updates(st), None, self.button("Update Now", self.update))
+        self.row(
+            system, "OS Updates", core.updates(st), None, self.button("Update OS", self.update)
+        )
         page.add(system)
 
         if self.admin:
             leave = Adw.PreferencesGroup()
             self.row(
                 leave,
-                "Leave the Network",
-                "takes away its VPN connection, the network's CA, its disk's binding and the agent",
+                "Unenrol",
+                "takes away its VPN connection, the network's CA, its Clevis binding and the "
+                "machine agent",
                 None,
-                self.button("Leave…", self.leave_dialog, "destructive-action"),
+                self.button("Unenrol…", self.leave_dialog, "destructive-action"),
             )
             page.add(leave)
         return page
@@ -196,9 +199,9 @@ class Window(Adw.ApplicationWindow):
         worker.run(turn, lambda _r: self.refresh())
 
     def update(self) -> None:
-        self.toast("the update runs; it may take a while")
+        self.toast("the OS update runs; it may take a while")
         self.root(
-            [core.AGENT, "update"], done="updated: a new system image counts from the next start"
+            [core.AGENT, "update"], done="updated: a new OS image counts from the next reboot"
         )
 
     def dialog(self, title, body, action, callback, destructive=False) -> Adw.AlertDialog:
@@ -214,37 +217,39 @@ class Window(Adw.ApplicationWindow):
 
     def leave_dialog(self) -> None:
         self.dialog(
-            "Leave the Network?",
-            "Its VPN connection, the network's CA and its disk's binding to the network's rings "
-            "go; the disk opens by its passphrase, as before. The network's own list keeps it "
-            "until it is removed on the control page.",
-            "Leave",
-            lambda: self.root([core.AGENT, "leave"], done="this computer has left the network"),
+            "Unenrol This Desktop?",
+            "Its VPN connection, the network's CA, the machine agent and its Clevis binding to the "
+            "network's Tang servers go; the disk is unlocked by its LUKS password, as before. The "
+            "control page lists it until it is removed there.",
+            "Unenrol",
+            lambda: self.root(
+                [core.AGENT, "leave"], done="unenrolled: this desktop left the network"
+            ),
             destructive=True,
         ).present(self)
 
     def bind_dialog(self) -> None:
-        entry = Adw.PasswordEntryRow(title="The disk's passphrase")
+        entry = Adw.PasswordEntryRow(title="LUKS Password")
         box = Gtk.ListBox(css_classes=["boxed-list"])
         box.append(entry)
         d = self.dialog(
-            "Open the Disk by the Network's Rings?",
-            "Its passphrase is asked once, to add the rings beside it. It keeps working. clevis "
-            "comes onto the system first; on Bluefin or Silverblue that counts from the next "
-            "start, then bind once more.",
+            "Bind the Disk to the Network's Tang Servers?",
+            "Its LUKS password is asked once, to add the Clevis binding beside it; the password "
+            "keeps working. Clevis is installed first; on Bluefin or Silverblue that counts from "
+            "the next reboot, then bind once more.",
             "Bind",
             lambda: self.root(
                 [core.AGENT, "bind", "--stdin"],
                 entry.get_text().encode(),
-                done="bound: from the next start the rings open the disk",
+                done="bound: from the next boot the network's Tang servers unlock the disk",
             ),
         )
         d.set_extra_child(box)
         d.present(self)
 
     def join_dialog(self) -> None:
-        # one line: the join code as the control page shows it (the link and the command of older
-        # control pages are taken too)
+        # one line: the enrolment code as the control page shows it (the link and the command of
+        # older control pages are taken too)
         entry = Gtk.Entry(
             placeholder_text="control.papaya.home/XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
             activates_default=True,
@@ -255,9 +260,9 @@ class Window(Adw.ApplicationWindow):
         def go() -> None:
             text = entry.get_text()
             if not core.is_join(text):
-                self.toast("that is not a join code from the control page")
+                self.toast("that is not an enrolment code from the control page")
                 return
-            self.toast("fetching the agent from the network")
+            self.toast("fetching the machine agent from the network")
 
             def fetch() -> bytes:
                 ca_b64, url = core.join_target(text)
@@ -266,16 +271,16 @@ class Window(Adw.ApplicationWindow):
             worker.run(
                 fetch,
                 lambda script: self.root(
-                    ["sh"], script, done="joined: the network hears from it within a minute"
+                    ["sh"], script, done="enrolled: its first report comes within a minute"
                 ),
-                lambda e: self.toast(f"not joined: {e}"),
+                lambda e: self.toast(f"not enrolled: {e}"),
             )
 
         d = self.dialog(
-            "Join a Network",
-            "The join code from your network's control page (this computer's page there, "
-            "Join code). It works once.",
-            "Join",
+            "Enrol This Desktop",
+            "The enrolment code from your network's control page (this desktop's page there, "
+            "Enrolment code). It works once.",
+            "Enrol",
             go,
         )
         d.set_extra_child(entry)

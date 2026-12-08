@@ -1,7 +1,7 @@
 # Kiwi Agent
 
-Kiwi Agent shows a person's computer in its Kiwi network and lets the computer's
-admins change what the network's agent does on it.
+Kiwi Agent shows a desktop (a person's PC or laptop) in its Kiwi network and lets the
+desktop's admins change what the machine agent does on it.
 
 | Page | For | What it covers |
 |---|---|---|
