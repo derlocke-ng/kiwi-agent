@@ -1,12 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Kiwi Agent
-GenericName=Network client
-Comment=This computer in its Kiwi network: its VPN, its disk, its updates
+Comment=This desktop in its Kiwi network: its VPN, its disk, its OS updates
 Exec=kiwi-agent-gui
 Icon=eu.kiwinetwork.KiwiAgent
 Terminal=false
 Categories=System;Network;
 StartupNotify=true
 StartupWMClass=eu.kiwinetwork.KiwiAgent
-Keywords=kiwi;network;vpn;wireguard;disk;unlock;update;client;
+Keywords=kiwi;network;vpn;wireguard;disk;unlock;update;client;agent;enrol;enroll;nbde;

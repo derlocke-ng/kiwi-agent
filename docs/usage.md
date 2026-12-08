@@ -1,28 +1,28 @@
 # Using Kiwi Agent
 
 The window has four parts. It reads them from `/run/kiwi-client/status`, which the
-network's agent writes every minute. Without that file the computer is not in a
-network yet.
+machine agent (the background service the network puts on the desktop) writes every
+minute. Without that file the desktop is not enrolled yet.
 
 | Part | What it shows |
 |---|---|
-| The network | the computer's name in the network, its control node, and when the network last took its report (green: within the last minutes) |
+| The network | the desktop's name in the network, its control node, and its state with its last report: *reporting* (green: the network took a report within the last minutes), *away* or *not enrolled*, the same words as on the control page |
 | VPN | its VPN connection from the network's profile, with a switch to bring it up or down |
-| Disk | whether the disk is encrypted, and whether it opens by the network's rings beside its passphrase |
-| System | its system and kernel, and whether updates wait |
+| Disk | whether the disk is encrypted, and whether it is bound to the network's Tang servers (NBDE) beside its LUKS password |
+| Operating System | its OS and kernel, and whether OS updates wait |
 
 ## Who may do what
 
-Everyone sees the same. The buttons that change the computer are only there for its
+Everyone sees the same. The buttons that change the desktop are only there for its
 admins (members of `wheel`, `sudo` or `admin`); polkit asks them for their password.
 A person without those rights is told that the network's admin decides.
 
 | Button | What happens, as root |
 |---|---|
-| *Join a Network…* | the join code from the control page (this computer's page there, *Join code*; it looks like `control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G`): the control page proves itself with the code and sends the network's CA, then the app fetches the agent with it and installs it. Typed in any case, with or without the dashes. The link and the command of an older control page work too |
-| *Bind…* | the disk's passphrase, once: clevis goes on the system, and the network's rings are added beside the passphrase. On Bluefin and Silverblue clevis counts from the next start; bind once more then |
-| *Update Now* | the system's update: rpm-ostree or apt |
-| *Leave…* | the agent takes away what it put on the computer: its VPN connection, the network's CA, the disk's binding, and itself |
+| *Enrol…* | the enrolment code from the control page (this desktop's page there, *Enrolment code*; it looks like `control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G`): the control page proves itself with the code and sends the network's CA, then the app fetches the machine agent with it and installs it. Typed in any case, with or without the dashes. The link and the command of an older control page work too |
+| *Bind…* | the LUKS password, once: Clevis goes on the system, and a Clevis binding to the network's Tang servers is added beside the password. On Bluefin and Silverblue Clevis counts from the next reboot; bind once more then |
+| *Update OS* | the OS update: rpm-ostree or apt |
+| *Unenrol…* | the machine agent takes away what it put on the desktop: its VPN connection, the network's CA, the Clevis binding, and itself |
 
 ## Commands
 
@@ -30,10 +30,11 @@ A person without those rights is told that the network's admin decides.
 kiwi-agent
 ```
 
-prints what the agent last said; it ends with 0 when the network took the last report.
+prints what the machine agent last said; it ends with 0 while the desktop is reporting.
 
 ```bash
 kiwi-agent join control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G
 ```
 
-joins with the join code from the control page (or reads it from standard input).
+enrols the desktop with the enrolment code from the control page (or reads it from
+standard input).

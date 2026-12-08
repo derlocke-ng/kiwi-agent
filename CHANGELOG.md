@@ -3,6 +3,15 @@
 The app's version and the kit's version (`KIT_VERSION`) are released together under
 one tag.
 
+## Unreleased
+
+- The words of the Kiwi network's word list (8 December 2026), as the control page and Kiwi
+  Server say them: a desktop is *enrolled* (*Enrol…*, *Unenrol…*, enrolment code), its state
+  is *reporting*, *away* or *not enrolled*, the background service is the *machine agent*, the
+  disk is bound to the network's *Tang servers* (NBDE) beside its *LUKS password*, and
+  *Update OS* brings *OS updates*. The desktop entry drops "Network client". Commands, files
+  and the status file stay as they are (`kiwi-agent join` too).
+
 ## 0.4.0 — join with a code
 
 - *Join a Network…* and `kiwi-agent join` take the join code the control page shows

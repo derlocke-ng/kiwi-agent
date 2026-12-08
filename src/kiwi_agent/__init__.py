@@ -1,8 +1,8 @@
-"""kiwi-agent — this computer in its Kiwi network.
+"""kiwi-agent — this desktop in its Kiwi network.
 
-A small app beside the network's agent on a person's computer (kiwi-server puts the agent
-there; docs/README.md): whether the network hears from the computer, its VPN connection,
-its disk, its updates, and Join, Bind, Update and Leave for the computer's admins.
+A small app beside the machine agent on a desktop, a person's PC or laptop (kiwi-server puts the
+machine agent there at enrolment; docs/README.md): whether the desktop is reporting, its VPN
+connection, its disk, its OS updates, and Enrol, Bind, Update OS and Unenrol for its admins.
 """
 
 from pathlib import Path
@@ -28,7 +28,7 @@ INFO = AppInfo(
     app_id=APP_ID,
     name=NAME,
     version=__version__,
-    description="This computer in its Kiwi network: its VPN, its disk, its updates",
+    description="This desktop in its Kiwi network: its VPN, its disk, its OS updates",
     homepage=HOMEPAGE,
     docs=f"{HOMEPAGE}/blob/main/docs/README.md",
     glyph="network",
