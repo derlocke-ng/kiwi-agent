@@ -11,6 +11,8 @@ one tag.
   disk is bound to the network's *Tang servers* (NBDE) beside its *LUKS password*, and
   *Update OS* brings *OS updates*. The desktop entry drops "Network client". Commands, files
   and the status file stay as they are (`kiwi-agent join` too).
+- `tools/shots.sh`: pictures of the window in made-up states and of its dialogs, in a private
+  session without any network (docs/development.md).
 
 ## 0.4.0 — join with a code
 

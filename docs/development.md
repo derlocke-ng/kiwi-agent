@@ -30,6 +30,14 @@ gtk4-broadwayd :5 &
 GDK_BACKEND=broadway BROADWAY_DISPLAY=:5 make gui    # then open http://localhost:8085
 ```
 
+Pictures of the window, for a change people see: `tools/shots.sh OUT` draws it in
+made-up states (not enrolled, reporting, away, never reported) and its Enrol, Bind
+and Unenrol dialogs into PNG files. It runs in a private session
+(`tools/private-session.sh`: its own runtime folder and a session bus that starts
+nothing) and without any network; the status is made up and nothing runs as root.
+`tools/shots.sh OUT SOURCE before` draws another checkout, such as a worktree of
+`origin/main`, for pictures before and after.
+
 ## Versions
 
 The version is written in `kiwi.manifest`, `pyproject.toml` and
