@@ -3,7 +3,7 @@
 The app's version and the kit's version (`KIT_VERSION`) are released together under
 one tag.
 
-## Unreleased
+## 0.4.1 — the network's words
 
 - The words of the Kiwi network's word list (8 December 2026), as the control page and Kiwi
   Server say them: a desktop is *enrolled* (*Enrol…*, *Unenrol…*, enrolment code), its state
