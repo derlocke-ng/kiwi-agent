@@ -16,6 +16,10 @@ works without this app.
   control node, *Bind* and its rebinds 2.331.0
 
 
+> [!NOTE]
+> Made with the help of AI (Anthropic's Claude, GitHub Copilot).
+> Mistakes can still happen: please [tell us](https://github.com/derlocke-ng/kiwi-agent/issues).
+
 ## Install
 
 With [kiwi-updater](https://github.com/derlocke-ng/kiwi-updater):
