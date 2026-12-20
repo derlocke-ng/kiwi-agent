@@ -7,24 +7,25 @@
 # OUT: where NN-TAG-*.png go. SOURCE: the checkout whose src/ is drawn (this one by default), for
 # example a worktree of an older version for before/after pictures. TAG goes into the names
 # (default: shot). Nothing real is read or changed: the status, the VPN connections and the admin
-# check are made up, nothing runs as root, and no button that does something is pressed.
+# check are made up, nothing runs as root, and no button that does something is pressed. SOURCE's code
+# runs for that, in a closed box (below).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 [ "${KIWI_PRIVATE_SESSION:-}" = 1 ] || exec "$here/private-session.sh" "$0" "$@"
-if [ "${KIWI_NONET:-}" != 1 ]; then
-    if bwrap --dev-bind / / --unshare-net -- true 2>/dev/null; then
-        exec bwrap --dev-bind / / --unshare-net -- env KIWI_NONET=1 "$0" "$@"
-    elif unshare -r -n true 2>/dev/null; then
-        exec unshare -r -n env KIWI_NONET=1 "$0" "$@"
-    fi
-    echo "shots: neither bwrap nor unshare can cut the pictures off from the network here" >&2
-    exit 77
-fi
 [ $# -ge 1 ] || { echo "usage: tools/shots.sh OUT [SOURCE] [TAG]" >&2; exit 2; }
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 src=$(cd "${2:-$root}" && pwd)
 tag=${3:-shot}
+# Drawing a checkout runs its code. So it gets no network, no process of this computer, an empty home, an empty
+# /run/user (the desktop's bus would start anything for it) and everything else read-only; it writes to OUT.
+if [ "${KIWI_BOXED:-}" != 1 ]; then
+    box=(bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs "$HOME" --tmpfs "/run/user/$(id -u)"
+         --ro-bind "$root" "$root" --ro-bind "$src" "$src" --bind "$out" "$out" --bind "$XDG_RUNTIME_DIR" "$XDG_RUNTIME_DIR"
+         --unshare-net --unshare-pid --unshare-ipc --die-with-parent --new-session --)
+    "${box[@]}" true 2>/dev/null || { echo "shots: bwrap (bubblewrap) cannot make a closed box here, and without one no picture is drawn" >&2; exit 77; }
+    exec "${box[@]}" env KIWI_BOXED=1 "$0" "$out" "$src" "$tag"
+fi
 [ -d "$src/src/kiwi_agent" ] || { echo "shots: no src/kiwi_agent in $src" >&2; exit 2; }
 r=$(mktemp -d "$XDG_RUNTIME_DIR/kiwi-agent-shots.XXXXXX")
 mkdir -p "$r/home/.config/gtk-4.0"

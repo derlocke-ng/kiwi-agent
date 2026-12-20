@@ -48,11 +48,13 @@ kiwi-agent
 
 prints what the machine agent last said. A desktop that is not enrolled yet is enrolled
 with the enrolment code your network's control page shows for it (its page there,
-*Enrolment code*): type it into *Enrol…*, or
+*Enrolment code*): type it into *Enrol…*, or run
 
 ```bash
-kiwi-agent join control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G
+kiwi-agent join
 ```
+
+and type it when it asks. The code looks like `control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G`.
 
 ## Documentation
 
