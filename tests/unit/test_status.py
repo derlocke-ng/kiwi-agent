@@ -259,5 +259,31 @@ class TestStatus(unittest.TestCase):
         self.assertEqual(core.vpn_connections(runner), {"kiwi-home": True, "kiwi-other": False})
 
 
+class TestJoinText(unittest.TestCase):
+    def ask(self, given, tty=False, typed="typed", piped="piped"):
+        import contextlib
+        import io
+        from unittest import mock
+
+        from kiwi_agent import cli
+
+        stdin, err = io.StringIO(piped), io.StringIO()
+        stdin.isatty = lambda: tty
+        with (
+            mock.patch("sys.stdin", stdin),
+            mock.patch("getpass.getpass", lambda prompt: typed),
+            contextlib.redirect_stderr(err),
+        ):
+            return cli.join_text(given), err.getvalue()
+
+    def test_the_code_is_asked_for_and_not_seen_by_others(self):
+        self.assertEqual(self.ask(None, tty=True), ("typed", ""))
+        self.assertEqual(self.ask(None), ("piped", ""))
+        text, said = self.ask("given")
+        self.assertEqual(text, "given")
+        self.assertIn("other users of this computer can read", said)
+        self.assertNotIn("given\n", said)
+
+
 if __name__ == "__main__":
     unittest.main()

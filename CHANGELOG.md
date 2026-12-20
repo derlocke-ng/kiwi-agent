@@ -3,6 +3,15 @@
 The app's version and the kit's version (`KIT_VERSION`) are released together under
 one tag.
 
+## 0.4.2 — the enrolment code stays out of sight
+
+- `kiwi-agent join` asks for the enrolment code and does not show it. As an argument the code
+  could be read by every user of the computer while the command ran; it still works that way,
+  with a word about it.
+- For developers: `tools/shots.sh` draws in a closed box (bubblewrap) that can write to the
+  pictures' folder only, and a release has to be a commit of `main`, signed by a key `main`
+  names.
+
 ## 0.4.1 — the network's words
 
 - The words of the Kiwi network's word list (8 December 2026), as the control page and Kiwi

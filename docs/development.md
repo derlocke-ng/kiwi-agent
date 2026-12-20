@@ -34,9 +34,11 @@ Pictures of the window, for a change people see: `tools/shots.sh OUT` draws it i
 made-up states (not enrolled, reporting, away, never reported) and its Enrol, Bind
 and Unenrol dialogs into PNG files. It runs in a private session
 (`tools/private-session.sh`: its own runtime folder and a session bus that starts
-nothing) and without any network; the status is made up and nothing runs as root.
+nothing) and in a closed box (bubblewrap): no network, an empty home, everything
+read-only except `OUT`. The status is made up and nothing runs as root.
 `tools/shots.sh OUT SOURCE before` draws another checkout, such as a worktree of
-`origin/main`, for pictures before and after.
+`origin/main`, for pictures before and after. That runs the other checkout's code,
+which is what the box is for; without bubblewrap nothing is drawn.
 
 ## Versions
 

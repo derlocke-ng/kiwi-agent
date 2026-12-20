@@ -33,8 +33,10 @@ kiwi-agent
 prints what the machine agent last said; it ends with 0 while the desktop is reporting.
 
 ```bash
-kiwi-agent join control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G
+kiwi-agent join
 ```
 
-enrols the desktop with the enrolment code from the control page (or reads it from
-standard input).
+enrols the desktop with the enrolment code from the control page, which looks like
+`control.papaya.home/7K2QX-M0PD9-RTA4H-PCW3N-B5E8G`. It asks for the code and does not show
+it; a script gives it on standard input. As an argument (`kiwi-agent join CODE`) it works too,
+but every user of this computer can read it there while the command runs.

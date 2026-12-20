@@ -3,11 +3,27 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import sys
 import time
 
 from . import APP, __version__
 from .core import status
+
+
+def join_text(given: str | None) -> str:
+    """The enrolment code: asked for at a terminal (not shown), else read from standard input. One
+    given as an argument still counts, and it is said that others on this computer could read it."""
+    if given:
+        print(
+            f"{APP}: other users of this computer can read what a command is given. Next time: "
+            f"{APP} join, and the code when it asks",
+            file=sys.stderr,
+        )
+        return given
+    if sys.stdin.isatty():
+        return getpass.getpass("Enrolment code (not shown): ")
+    return sys.stdin.read()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,12 +35,14 @@ def main(argv: list[str] | None = None) -> int:
         "join", help="enrol this desktop with the enrolment code from the control page"
     )
     p_join.add_argument(
-        "command_text", nargs="?", help="the enrolment code; without it, read from stdin"
+        "command_text",
+        nargs="?",
+        help="the enrolment code; better left out: it is asked for then, or read from stdin",
     )
     args = parser.parse_args(argv)
 
     if args.command == "join":
-        text = args.command_text or sys.stdin.read()
+        text = join_text(args.command_text)
         if not status.is_join(text):
             print(f"{APP}: that is not an enrolment code from the control page", file=sys.stderr)
             return 2
